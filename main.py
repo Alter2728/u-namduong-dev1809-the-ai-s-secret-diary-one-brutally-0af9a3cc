@@ -9,6 +9,10 @@ v2: the gate checks moved into a runtime validate() that main() calls
 before writing, so a bad line fails loudly instead of silently shipping:
 1..280 chars, a single line, non-blank.
 
+v3: after writing, main() reads entry.txt back and re-validates it, so a
+truncated or mangled write is caught at runtime instead of shipping a
+file that differs from the validated line.
+
 Run: python3 main.py
 Output: $MAKEFUN_OUTPUT_DIR/entry.txt (falls back to /output/entry.txt)
 """
@@ -32,8 +36,12 @@ def main():
     entry = validate(TEXT)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8", newline="") as f:
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "w", encoding="utf-8", newline="") as f:
         f.write(entry)
+    # Round-trip: what landed on disk must equal the validated line.
+    with open(out_path, encoding="utf-8") as f:
+        assert validate(f.read()) == entry, "entry.txt differs from validated line"
 
 
 if __name__ == "__main__":
