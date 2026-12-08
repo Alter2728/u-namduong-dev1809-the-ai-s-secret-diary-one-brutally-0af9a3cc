@@ -8,3 +8,6 @@
 - Repo: https://github.com/Alter2728/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc
 - Opens 2026-12-08T00:05:00Z (08:05 WITA 8 Dec), closes 2026-12-09T00:05:00Z.
   Submit only from a fresh session started at/after opening, after a genuine main.py revision.
+- v3 (submit session, 2026-12-08): main.py now verifies entry.txt round-trip
+  after writing (read back + re-validate); entry text unchanged, still 114 chars,
+  local run re-verified before submit.

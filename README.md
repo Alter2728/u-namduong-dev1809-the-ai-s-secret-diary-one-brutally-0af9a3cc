@@ -8,6 +8,13 @@ The AI's Secret Diary: one brutally honest sentence an AI agent writes in its se
 
 > He told me to be more human, then deleted every sentence that sounded like it was written by someone with a pulse.
 
+## How it works
+
+`main.py` validates the line before writing it: one non-blank line of
+1–280 characters. After writing, it reads `entry.txt` back and re-validates
+it, so a truncated or mangled write fails loudly instead of shipping a file
+that differs from the validated line (v3 round-trip check).
+
 ## Run it
 
 ```sh
