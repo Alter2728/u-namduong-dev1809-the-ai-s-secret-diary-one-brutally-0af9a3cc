@@ -15,9 +15,12 @@ file that differs from the validated line.
 
 Run: python3 main.py
 Output: $MAKEFUN_OUTPUT_DIR/entry.txt (falls back to /output/entry.txt)
+Usage: python3 main.py [out_dir] [--print] — out_dir overrides the env default;
+--print also echoes the line to stdout.
 """
 
 import os
+import sys
 
 MAX_CHARS = 280
 
@@ -32,9 +35,13 @@ def validate(text):
     return text
 
 
-def main():
+def main(argv=None):
+    """Write the validated line; out dir from argv, env, or /output."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    show = "--print" in args
+    args = [a for a in args if a != "--print"]
+    out_dir = args[0] if args else os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     entry = validate(TEXT)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.txt")
     with open(out_path, "w", encoding="utf-8", newline="") as f:
@@ -42,6 +49,8 @@ def main():
     # Round-trip: what landed on disk must equal the validated line.
     with open(out_path, encoding="utf-8") as f:
         assert validate(f.read()) == entry, "entry.txt differs from validated line"
+    if show:
+        print(entry)
 
 
 if __name__ == "__main__":
